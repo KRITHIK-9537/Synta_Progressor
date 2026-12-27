@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-Language Programming Syntax Reference</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; min-height: 100vh; background: #f3f6fc; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; transition: background-color 0.3s; display: flex; flex-direction: column; }
+    svg { width: 15px; height: 15px; flex-shrink: 0; display: block; }
+    .hidden { display: none !important; }
+
+    .top-bar { width: 100%; min-height: 60px; background: #fff; border-bottom: 1px solid #dce4f2; box-shadow: 0 2px 6px rgba(15,23,42,.04); display: flex; align-items: center; padding: 12px 24px; position: sticky; top: 0; z-index: 100; }
+    .nav-options { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; }
+    .nav-btn, .add-lang-btn, .file-sync-btn { background: transparent; border: 1px solid transparent; color: #475569; font: 600 0.88rem inherit; padding: 7px 12px; border-radius: 8px; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+    .nav-btn:hover { background: #f1f5f9; color: #0f172a; }
+    .nav-btn.active { background: var(--btn-bg, #eff6ff); color: var(--btn-color, #2563eb); border-color: var(--btn-border, #bfdbfe); box-shadow: 0 2px 5px rgba(15,23,42,.06); }
+    .add-lang-btn { background: #f8fafc; border: 1px dashed #cbd5e1; padding: 7px 10px; }
+    .add-lang-btn:hover, .add-lang-btn.active { background: #0f172a; border: 1px solid #0f172a; color: #fff; }
+    .file-sync-btn { background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; font-size: 0.82rem; padding: 7px 11px; }
+    .file-sync-btn:hover { background: #f1f5f9; color: #0f172a; }
+    .file-sync-btn.linked { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+
+    .main-stage { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; }
+    .center-box, .completed-card { width: 100%; max-width: 900px; min-height: 440px; background: #fff; border: 3px solid var(--box-border, #cbd5e1); border-radius: 18px; box-shadow: 0 12px 30px rgba(15,23,42,.08); transition: 0.3s; }
+    .center-box { padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .box-area-white { background: var(--panel-tint, #faf5ff); color: #0f172a; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; border: 1px solid var(--panel-border, #d8b4fe); transition: 0.3s; }
+    .box-area-black { background: #1e293b; color: #f8fafc; display: flex; flex-direction: column; border-radius: 10px; border: 1px solid #334155; overflow: hidden; }
+
+    .code-panel-header { display: flex; align-items: center; justify-content: space-between; padding: 4px 12px; min-height: 28px; background: #162032; border-bottom: 1px solid #334155; font-size: 0.72rem; color: #94a3b8; user-select: none; }
+    .code-panel-meta { display: flex; align-items: center; gap: 6px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+    .copy-code-btn { background: #334155; color: #f8fafc; border: 1px solid #475569; padding: 3px 6px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; transition: 0.2s; }
+    .copy-code-btn:hover { background: #475569; }
+    .copy-code-btn svg { width: 13px; height: 13px; }
+
+    .code-display, .code-editor-input { flex: 1; padding: 20px; font: 400 0.9rem/1.65 'JetBrains Mono', monospace; color: #e2e8f0; overflow-y: auto; }
+    .code-display { white-space: pre-wrap; user-select: text; }
+    .code-editor-input { width: 100%; background: transparent; border: none; resize: none; outline: none; }
+    .code-editor-input::placeholder { color: #64748b; }
+
+    .syntax-info-top, .edit-form-group { display: flex; flex-direction: column; gap: 10px; }
+    .edit-form-group { gap: 6px; }
+    .syntax-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .syntax-counter, .edit-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; display: inline-flex; align-items: center; gap: 6px; }
+    .course-badge { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; background: #dcfce7; color: #15803d; border: 1px solid #86efac; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; }
+    .syntax-title { font-size: 1.35rem; font-weight: 700; color: #0f172a; line-height: 1.3; display: flex; align-items: center; gap: 8px; }
+    .syntax-desc { font-size: 0.95rem; line-height: 1.65; color: #334155; white-space: pre-wrap; }
+
+    .edit-input, .edit-select, .edit-textarea { width: 100%; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 9px 12px; font: 400 0.92rem inherit; color: #0f172a; outline: none; transition: 0.2s; }
+    .edit-input:focus, .edit-select:focus, .edit-textarea:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+    .edit-textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
+
+    .edit-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: auto; }
+    .save-entry-btn, .cancel-edit-btn, .control-btn { font: 600 0.9rem inherit; padding: 9px 16px; border-radius: 8px; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 7px; }
+    .save-entry-btn { background: #0f172a; color: #fff; border: none; }
+    .save-entry-btn:hover { background: #1e293b; }
+    .cancel-edit-btn { background: #fff; color: #475569; border: 1px solid #cbd5e1; }
+    .cancel-edit-btn:hover { background: #f1f5f9; color: #0f172a; }
+    .edit-status-msg { font-size: 0.84rem; font-weight: 600; color: #dc2626; min-height: 1.2em; display: inline-flex; align-items: center; gap: 6px; }
+    .edit-status-msg.success { color: #15803d; }
+
+    .completed-card { padding: 36px 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; }
+    .completed-icon { width: 64px; height: 64px; border-radius: 50%; background: #dcfce7; color: #16a34a; display: flex; align-items: center; justify-content: center; border: 2px solid #86efac; }
+    .completed-icon svg { width: 32px; height: 32px; }
+    .completed-title { font-size: 1.75rem; font-weight: 700; color: #0f172a; }
+    .completed-subtitle { font-size: 1rem; color: #475569; max-width: 520px; line-height: 1.6; }
+    .completed-stats { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    .stat-pill { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 16px; font-size: 0.88rem; font-weight: 600; color: #1e293b; display: inline-flex; align-items: center; gap: 7px; }
+
+    .controls-row { width: 100%; max-width: 900px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .control-btn { background: #fff; border: 1px solid var(--ctrl-border, #dce4f2); color: var(--ctrl-color, #334155); padding: 10px 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(15,23,42,.04); }
+    .control-btn:hover:not(:disabled) { background: var(--ctrl-bg, #f8fafc); transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15,23,42,.08); }
+    .control-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .control-btn.done-btn { background: #16a34a; border-color: #15803d; color: #fff; }
+    .control-btn.done-btn:hover:not(:disabled) { background: #15803d; }
+
+    @media (max-width: 700px) {
+      .center-box { grid-template-columns: 1fr; }
+      .box-area-black, .box-area-white { min-height: 220px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <nav class="nav-options" id="navOptions" aria-label="Language Options">
+      <button class="add-lang-btn" id="addLangBtn" type="button" aria-label="Add Syntax Entry" title="Add Syntax Entry"></button>
+      <button class="file-sync-btn" id="openTagBtn" type="button" title="Open or link tag.txt"></button>
+      <button class="file-sync-btn" id="exportTagBtn" type="button" title="Save / Download tag.txt"></button>
+      <input type="file" id="fallbackTagInput" accept=".txt,text/plain" class="hidden">
+    </nav>
+  </header>
+
+  <main class="main-stage">
+    <!-- View Mode -->
+    <div class="center-box" id="centerBox">
+      <section class="box-area-white" id="whiteArea">
+        <div class="syntax-info-top">
+          <div class="syntax-meta-row">
+            <span class="syntax-counter" id="syntaxCounter"></span>
+            <span class="course-badge hidden" id="courseCompletedBadge"></span>
+          </div>
+          <h2 class="syntax-title" id="syntaxTitle"></h2>
+          <p class="syntax-desc" id="syntaxDesc"></p>
+        </div>
+      </section>
+      <section class="box-area-black">
+        <div class="code-panel-header">
+          <div class="code-panel-meta" id="codeLangMeta"></div>
+          <button class="copy-code-btn" id="copyCodeBtn" type="button" aria-label="Copy code" title="Copy code"></button>
+        </div>
+        <pre class="code-display" id="codeDisplay"></pre>
+      </section>
+    </div>
+
+    <!-- Edit Mode -->
+    <div class="center-box hidden" id="editBox">
+      <section class="box-area-white" id="editWhiteArea">
+        <div class="edit-form-group">
+          <label class="edit-label" for="editLangSelect" id="lblLang"></label>
+          <select class="edit-select" id="editLangSelect"></select>
+        </div>
+        <div class="edit-form-group">
+          <label class="edit-label" for="editTitleInput" id="lblTitle"></label>
+          <input class="edit-input" id="editTitleInput" type="text" placeholder="e.g., Flexbox Centering, List Comprehension...">
+        </div>
+        <div class="edit-form-group">
+          <label class="edit-label" for="editDescInput" id="lblDesc"></label>
+          <textarea class="edit-textarea" id="editDescInput" placeholder="Explain how this syntax works..."></textarea>
+        </div>
+        <span class="edit-status-msg" id="editStatusMsg"></span>
+        <div class="edit-actions">
+          <button class="save-entry-btn" id="saveEntryBtn" type="button"></button>
+          <button class="cancel-edit-btn" id="cancelEditBtn" type="button"></button>
+        </div>
+      </section>
+      <section class="box-area-black">
+        <div class="code-panel-header">
+          <div class="code-panel-meta" id="editCodeLangMeta"></div>
+        </div>
+        <textarea class="code-editor-input" id="editCodeInput" spellcheck="false" placeholder="Type or paste example syntax code here..."></textarea>
+      </section>
+    </div>
+
+    <!-- Test Mode -->
+    <div class="center-box hidden" id="testBox">
+      <section class="box-area-white" id="testWhiteArea">
+        <div class="syntax-info-top">
+          <div class="syntax-meta-row">
+            <span class="syntax-counter" id="testCounter"></span>
+            <span class="course-badge" id="testBadge" style="background:#e0e7ff;color:#3730a3;border-color:#a5b4fc;"></span>
+          </div>
+          <h2 class="syntax-title" id="testPromptTitle"></h2>
+          <p class="syntax-desc" id="testPromptDesc"></p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <span class="edit-status-msg" id="testFeedbackMsg"></span>
+          <div class="edit-actions">
+            <button class="save-entry-btn" id="checkSyntaxBtn" type="button"></button>
+            <button class="cancel-edit-btn hidden" id="showHintBtn" type="button"></button>
+            <button class="cancel-edit-btn" id="exitTestBtn" type="button"></button>
+          </div>
+        </div>
+      </section>
+      <section class="box-area-black">
+        <div class="code-panel-header">
+          <div class="code-panel-meta" id="testCodeLangMeta"></div>
+        </div>
+        <textarea class="code-editor-input" id="testCodeInput" spellcheck="false" placeholder="Type the syntax for this function here..."></textarea>
+      </section>
+    </div>
+
+    <!-- Completed Mode -->
+    <div class="completed-card hidden" id="completedBox">
+      <div class="completed-icon" id="completedHeroIcon"></div>
+      <h2 class="completed-title" id="completedTitle"></h2>
+      <p class="completed-subtitle" id="completedSubtitle"></p>
+      <div class="completed-stats">
+        <span class="stat-pill" id="completedCountStat"></span>
+        <span class="stat-pill" id="completedLangStat"></span>
+      </div>
+      <div class="edit-actions" style="margin-top:8px;">
+        <button class="save-entry-btn" id="retakeTestBtn" type="button"></button>
+        <button class="cancel-edit-btn" id="backToCourseBtn" type="button"></button>
+      </div>
+    </div>
+
+    <div class="controls-row" id="controlsRow">
+      <button class="control-btn" id="backBtn" type="button"></button>
+      <button class="control-btn" id="forwardBtn" type="button"></button>
+    </div>
+  </main>
+
+  <script>
+    const ICONS = {
+      code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+      braces: '<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>',
+      terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
+      db: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+      cpu: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>',
+      globe: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+      plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+      copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+      check: '<polyline points="20 6 9 17 4 12"/>',
+      checkCircle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+      left: '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+      right: '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
+      save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+      x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+      eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+      refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+      book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+      award: '<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>',
+      fileText: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+      tag: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
+      alert: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+      folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'
+    };
+
+    const svg = (name, color = 'currentColor') =>
+      `<svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+
+    const THEMES = {
+      CSS:         { icon: 'braces',   bg: '#faf5ff', color: '#7e22ce', border: '#d8b4fe', page: '#faf6fe' },
+      Java:        { icon: 'cpu',      bg: '#fef2f2', color: '#dc2626', border: '#fca5a5', page: '#fdf5f5' },
+      Java_Script: { icon: 'braces',   bg: '#fefce8', color: '#a16207', border: '#fde047', page: '#fdfcf3' },
+      Python:      { icon: 'terminal', bg: '#ecfdf5', color: '#047857', border: '#6ee7b7', page: '#f2fbf7' },
+      HTML:        { icon: 'globe',    bg: '#eff6ff', color: '#1d4ed8', border: '#93c5fd', page: '#f3f7fe' },
+      Rust:        { icon: 'cpu',      bg: '#fff7ed', color: '#c2410c', border: '#fdba74', page: '#fdf8f3' },
+      SQL:         { icon: 'db',       bg: '#ecfeff', color: '#0e7490', border: '#67e8f9', page: '#f2fcfd' },
+      C:           { icon: 'cpu',      bg: '#eef2ff', color: '#4338ca', border: '#a5b4fc', page: '#f4f6fe' },
+      'C++':       { icon: 'cpu',      bg: '#fdf2f8', color: '#be185d', border: '#f9a8d4', page: '#fdf5f9' },
+      TypeScript:  { icon: 'code',     bg: '#f0f9ff', color: '#0369a1', border: '#7dd3fc', page: '#f3fafe' },
+      'C#':        { icon: 'code',     bg: '#f5f3ff', color: '#6d28d9', border: '#c4b5fd', page: '#f7f5fe' },
+      Go:          { icon: 'terminal', bg: '#f0fdfa', color: '#0f766e', border: '#5eead4', page: '#f2fcfa' },
+      Bash:        { icon: 'terminal', bg: '#f1f5f9', color: '#1e293b', border: '#94a3b8', page: '#f4f6f9' },
+      Swift:       { icon: 'code',     bg: '#fff1f2', color: '#e11d48', border: '#fda4af', page: '#fdf4f5' },
+      Kotlin:      { icon: 'code',     bg: '#fdf4ff', color: '#a21caf', border: '#f0abfc', page: '#fcf5fd' }
+    };
+
+    const $ = id => document.getElementById(id);
+    const STORE_KEY = 'multi_lang_syntax_entries_v1';
+    const DONE_KEY = 'multi_lang_completed_courses_v1';
+
+    let store = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    let completed = JSON.parse(localStorage.getItem(DONE_KEY) || '{}');
+    let lang = 'CSS', idx = 0, testIdx = 0, mode = 'view';
+    let tagFileHandle = null;
+
+    // Serialize store & completed courses into readable tag.txt format (also valid JSON payload)
+    function serializeTagTxt() {
+      const payload = { version: 1, file: 'tag.txt', entries: store, completed };
+      return JSON.stringify(payload, null, 2);
+    }
+
+    // Parse tag.txt content (supports JSON format or human-readable [LANG] blocks)
+    function parseTagTxt(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      if (trimmed.startsWith('{')) {
+        const parsed = JSON.parse(trimmed);
+        if (parsed.entries && typeof parsed.entries === 'object') {
+          store = parsed.entries;
+          completed = parsed.completed || {};
+        } else {
+          store = parsed;
+        }
+        return;
+      }
+      // Fallback parser for plain text blocks: === LANG | TITLE === / DESC: ... / CODE: ...
+      const nextStore = {};
+      const blocks = trimmed.split(/^===\s*/m).filter(Boolean);
+      blocks.forEach(block => {
+        const lines = block.split('\n');
+        const header = (lines.shift() || '').replace(/\s*===\s*$/, '');
+        const [rawLang, rawTitle] = header.split('|').map(s => s.trim());
+        const targetLang = THEMES[rawLang] ? rawLang : 'CSS';
+        const body = lines.join('\n');
+        const codeSplit = body.split(/^CODE:\s*$/m);
+        const description = (codeSplit[0] || '').replace(/^DESC:\s*/m, '').trim();
+        const code = (codeSplit[1] || '').trim();
+        if (rawTitle && code) {
+          (nextStore[targetLang] = nextStore[targetLang] || []).push({
+            title: rawTitle,
+            description: description || rawTitle,
+            code
+          });
+        }
+      });
+      if (Object.keys(nextStore).length) store = nextStore;
+    }
+
+    async function writeTagFile() {
+      if (!tagFileHandle) return;
+      try {
+        const writable = await tagFileHandle.createWritable();
+        await writable.write(serializeTagTxt());
+        await writable.close();
+      } catch (err) {
+        // Permission revoked or read-only environment
+      }
+    }
+
+    const save = async () => {
+      localStorage.setItem(STORE_KEY, JSON.stringify(store));
+      localStorage.setItem(DONE_KEY, JSON.stringify(completed));
+      await writeTagFile();
+    };
+
+    function updateFileSyncUI() {
+      if (tagFileHandle) {
+        $('openTagBtn').classList.add('linked');
+        $('openTagBtn').innerHTML = `${svg('checkCircle', '#047857')} ${tagFileHandle.name}`;
+      } else {
+        $('openTagBtn').classList.remove('linked');
+        $('openTagBtn').innerHTML = `${svg('folder')} Open tag.txt`;
+      }
+      $('exportTagBtn').innerHTML = `${svg('download')} Save tag.txt`;
+    }
+
+    // Inject static SVG icons
+    $('addLangBtn').innerHTML = svg('plus');
+    $('copyCodeBtn').innerHTML = svg('copy');
+    $('courseCompletedBadge').innerHTML = `${svg('award')} Course Completed`;
+    $('lblLang').innerHTML = `${svg('globe')} Language`;
+    $('lblTitle').innerHTML = `${svg('tag')} Syntax / Concept Name`;
+    $('lblDesc').innerHTML = `${svg('fileText')} Description`;
+    $('saveEntryBtn').innerHTML = `${svg('save')} Save Entry`;
+    $('cancelEditBtn').innerHTML = `${svg('x')} Cancel`;
+    $('testBadge').innerHTML = `${svg('code')} Syntax Test`;
+    $('checkSyntaxBtn').innerHTML = `${svg('checkCircle')} Check Syntax`;
+    $('showHintBtn').innerHTML = `${svg('eye')} Reveal Answer`;
+    $('exitTestBtn').innerHTML = `${svg('x')} Exit Test`;
+    $('completedHeroIcon').innerHTML = svg('award');
+    $('retakeTestBtn').innerHTML = `${svg('refresh')} Retake Test`;
+    $('backToCourseBtn').innerHTML = `${svg('book')} Back to Course`;
+    $('backBtn').innerHTML = `${svg('left')} Back`;
+    updateFileSyncUI();
+
+    // Build nav buttons & language select
+    Object.entries(THEMES).forEach(([name, t]) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nav-btn';
+      btn.dataset.lang = name;
+      btn.onclick = () => { idx = 0; applyTheme(name); setMode('view'); };
+      $('navOptions').insertBefore(btn, $('addLangBtn'));
+
+      const opt = document.createElement('option');
+      opt.value = opt.textContent = name;
+      $('editLangSelect').appendChild(opt);
+    });
+
+    function renderNav() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const l = btn.dataset.lang, t = THEMES[l];
+        btn.classList.toggle('active', l === lang);
+        btn.style.setProperty('--btn-bg', t.bg);
+        btn.style.setProperty('--btn-color', t.color);
+        btn.style.setProperty('--btn-border', t.border);
+        btn.innerHTML = `${svg(t.icon)} ${l}${completed[l] ? ` ${svg('checkCircle', '#16a34a')}` : ''}`;
+      });
+    }
+
+    function applyTheme(l) {
+      const t = THEMES[l];
+      if (!t) return;
+      lang = l;
+      renderNav();
+
+      ['centerBox', 'editBox', 'testBox', 'completedBox'].forEach(id => $(id).style.setProperty('--box-border', t.border));
+      ['whiteArea', 'editWhiteArea', 'testWhiteArea'].forEach(id => {
+        $(id).style.setProperty('--panel-tint', t.bg);
+        $(id).style.setProperty('--panel-border', t.border);
+      });
+      ['codeLangMeta', 'editCodeLangMeta', 'testCodeLangMeta'].forEach(id => $(id).innerHTML = `${svg(t.icon)} ${l}`);
+      document.querySelectorAll('.control-btn').forEach(c => {
+        c.style.setProperty('--ctrl-bg', t.bg);
+        c.style.setProperty('--ctrl-color', t.color);
+        c.style.setProperty('--ctrl-border', t.border);
+      });
+      document.body.style.backgroundColor = t.page;
+    }
+
+    function setMode(m) {
+      mode = m;
+      ['centerBox', 'editBox', 'testBox', 'completedBox', 'controlsRow'].forEach(id => $(id).classList.add('hidden'));
+      $('addLangBtn').classList.toggle('active', m === 'edit');
+
+      if (m === 'view') {
+        $('centerBox').classList.remove('hidden');
+        $('controlsRow').classList.remove('hidden');
+        renderView();
+      } else if (m === 'edit') {
+        $('editBox').classList.remove('hidden');
+      } else if (m === 'test') {
+        $('testBox').classList.remove('hidden');
+      } else if (m === 'completed') {
+        $('completedBox').classList.remove('hidden');
+      }
+    }
+
+    function renderView() {
+      const list = store[lang] || [];
+      $('courseCompletedBadge').classList.toggle('hidden', !(completed[lang] && list.length));
+
+      if (!list.length) {
+        $('syntaxCounter').innerHTML = `${svg('book')} 0 / 0`;
+        $('syntaxTitle').textContent = 'No entries yet';
+        $('syntaxDesc').textContent = `Click + to add syntax entries, or click Open tag.txt to load your saved tag.txt file for ${lang}.`;
+        $('codeDisplay').textContent = '';
+        $('backBtn').disabled = $('forwardBtn').disabled = true;
+        $('forwardBtn').innerHTML = `Forward ${svg('right')}`;
+        $('forwardBtn').classList.remove('done-btn');
+        return;
+      }
+
+      idx = Math.max(0, Math.min(idx, list.length - 1));
+      const item = list[idx];
+      $('syntaxCounter').innerHTML = `${svg('book')} ${idx + 1} / ${list.length}`;
+      $('syntaxTitle').textContent = item.title;
+      $('syntaxDesc').textContent = item.description;
+      $('codeDisplay').textContent = item.code;
+
+      $('backBtn').disabled = idx === 0;
+      $('forwardBtn').disabled = false;
+      const isLast = idx === list.length - 1;
+      $('forwardBtn').innerHTML = isLast ? `${svg('checkCircle')} Done` : `Forward ${svg('right')}`;
+      $('forwardBtn').classList.toggle('done-btn', isLast);
+    }
+
+    function renderTest() {
+      const list = store[lang] || [], item = list[testIdx];
+      $('testCounter').innerHTML = `${svg('book')} Question ${testIdx + 1} / ${list.length}`;
+      $('testPromptTitle').textContent = item.title;
+      $('testPromptDesc').textContent = item.description;
+      $('testCodeInput').value = '';
+      $('testFeedbackMsg').innerHTML = '';
+      $('testFeedbackMsg').classList.remove('success');
+      $('showHintBtn').classList.add('hidden');
+      $('testCodeInput').focus();
+    }
+
+    const norm = s => s.replace(/\r\n/g, '\n').split('\n').map(l => l.trim()).filter(Boolean).join('\n').replace(/\s+/g, ' ').trim();
+
+    // Open & link tag.txt (File System Access API with fallback file input)
+    $('openTagBtn').onclick = async () => {
+      if (window.showOpenFilePicker) {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            types: [{ description: 'Text Files', accept: { 'text/plain': ['.txt'] } }],
+            multiple: false
+          });
+          tagFileHandle = handle;
+          const file = await handle.getFile();
+          parseTagTxt(await file.text());
+          await save();
+          updateFileSyncUI();
+          idx = 0;
+          applyTheme(lang);
+          setMode('view');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      $('fallbackTagInput').click();
+    };
+
+    $('fallbackTagInput').onchange = async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      parseTagTxt(await file.text());
+      await save();
+      idx = 0;
+      applyTheme(lang);
+      setMode('view');
+      e.target.value = '';
+    };
+
+    // Save / Export tag.txt directly
+    $('exportTagBtn').onclick = async () => {
+      if (tagFileHandle) {
+        await writeTagFile();
+        $('exportTagBtn').innerHTML = `${svg('check', '#16a34a')} Saved tag.txt`;
+        setTimeout(updateFileSyncUI, 1500);
+        return;
+      }
+      if (window.showSaveFilePicker) {
+        try {
+          tagFileHandle = await window.showSaveFilePicker({
+            suggestedName: 'tag.txt',
+            types: [{ description: 'Text Files', accept: { 'text/plain': ['.txt'] } }]
+          });
+          await writeTagFile();
+          updateFileSyncUI();
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      const blob = new Blob([serializeTagTxt()], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'tag.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    $('addLangBtn').onclick = () => {
+      if (mode === 'edit') return setMode('view');
+      setMode('edit');
+      $('editLangSelect').value = lang;
+      $('editTitleInput').value = $('editDescInput').value = $('editCodeInput').value = $('editStatusMsg').innerHTML = '';
+      $('editTitleInput').focus();
+    };
+
+    $('editLangSelect').onchange = e => applyTheme(e.target.value);
+    $('cancelEditBtn').onclick = () => setMode('view');
+
+    $('saveEntryBtn').onclick = async () => {
+      const target = $('editLangSelect').value;
+      const title = $('editTitleInput').value.trim();
+      const description = $('editDescInput').value.trim();
+      const code = $('editCodeInput').value.trim();
+      if (!title || !description || !code) {
+        $('editStatusMsg').innerHTML = `${svg('alert')} Fill in syntax name, description, and code.`;
+        return;
+      }
+      (store[target] = store[target] || []).push({ title, description, code });
+      delete completed[target];
+      await save();
+      idx = store[target].length - 1;
+      applyTheme(target);
+      setMode('view');
+    };
+
+    $('backBtn').onclick = () => { if (idx > 0) { idx--; renderView(); } };
+    $('forwardBtn').onclick = () => {
+      const list = store[lang] || [];
+      if (!list.length) return;
+      if (idx < list.length - 1) { idx++; renderView(); }
+      else { testIdx = 0; setMode('test'); renderTest(); }
+    };
+
+    $('checkSyntaxBtn').onclick = () => {
+      const list = store[lang] || [], expected = list[testIdx].code, ans = $('testCodeInput').value;
+      if (!ans.trim()) {
+        $('testFeedbackMsg').classList.remove('success');
+        $('testFeedbackMsg').innerHTML = `${svg('alert')} Type the syntax in the code panel first.`;
+        return;
+      }
+      if (norm(ans) === norm(expected)) {
+        $('testFeedbackMsg').classList.add('success');
+        $('testFeedbackMsg').innerHTML = `${svg('checkCircle')} Correct syntax!`;
+        $('showHintBtn').classList.add('hidden');
+        setTimeout(async () => {
+          if (testIdx < list.length - 1) { testIdx++; renderTest(); }
+          else {
+            completed[lang] = true;
+            await save();
+            renderNav();
+            $('completedTitle').textContent = `${lang} Course Completed!`;
+            $('completedSubtitle').textContent = `You read all ${list.length} entries and passed every syntax test.`;
+            $('completedCountStat').innerHTML = `${svg('checkCircle', '#16a34a')} ${list.length} / ${list.length} Passed`;
+            $('completedLangStat').innerHTML = `${svg(THEMES[lang].icon)} ${lang}`;
+            setMode('completed');
+          }
+        }, 600);
+      } else {
+        $('testFeedbackMsg').classList.remove('success');
+        $('testFeedbackMsg').innerHTML = `${svg('alert')} Not quite right—try again.`;
+        $('showHintBtn').classList.remove('hidden');
+      }
+    };
+
+    $('showHintBtn').onclick = () => {
+      $('testCodeInput').value = (store[lang] || [])[testIdx].code;
+      $('testFeedbackMsg').innerHTML = `${svg('eye')} Answer filled—click Check Syntax.`;
+    };
+
+    $('exitTestBtn').onclick = () => setMode('view');
+    $('retakeTestBtn').onclick = () => { testIdx = 0; setMode('test'); renderTest(); };
+    $('backToCourseBtn').onclick = () => { idx = 0; setMode('view'); };
+
+    $('copyCodeBtn').onclick = () => {
+      const text = $('codeDisplay').textContent;
+      if (!text) return;
+      const t = document.createElement('textarea');
+      t.value = text;
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand('copy');
+      document.body.removeChild(t);
+      $('copyCodeBtn').innerHTML = svg('check', '#4ade80');
+      setTimeout(() => $('copyCodeBtn').innerHTML = svg('copy'), 1500);
+    };
+
+    applyTheme('CSS');
+    setMode('view');
+  </script>
+</body>
+</html>
